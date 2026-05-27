@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VisitHealth — Year-on-Year Risk 2025 vs 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --purple:#6C3FC5;--purple-deep:#4E2E9B;--purple-light:#8B5CF6;
+  --purple-soft:#EDE9FF;--purple-pale:#F5F3FF;--accent:#A78BFA;
+  --emerald:#059669;--rose:#E11D48;--amber:#D97706;--sky:#0EA5E9;
+  --text:#1C1033;--sub:#6B7280;--border:#E5E7EB;--white:#ffffff;--bg:#F9F8FF;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+.header{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 40px;display:flex;align-items:center;justify-content:space-between;
+  height:64px;position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--purple),var(--purple-light));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:800;font-size:14px;letter-spacing:-0.5px;
+}
+.logo-text{font-size:1.05rem;font-weight:800;color:var(--purple);letter-spacing:-0.03em}
+.logo-text span{color:var(--text)}
+.header-meta{font-size:0.72rem;color:var(--sub)}
+.header-pills{display:flex;gap:8px;align-items:center}
+.pill{padding:4px 12px;border-radius:20px;font-size:0.7rem;font-weight:600;letter-spacing:0.02em}
+.pill-purple{background:var(--purple-soft);color:var(--purple)}
+.pill-amber{background:#FFFBEB;color:var(--amber)}
+
+.main{padding:28px 40px;max-width:1480px;margin:0 auto}
+
+/* PAGE TITLE */
+.page-title{margin-bottom:20px}
+.page-title h2{font-size:1.25rem;font-weight:800;letter-spacing:-0.03em;color:var(--text)}
+.page-title p{font-size:0.8rem;color:var(--sub);margin-top:3px}
+
+/* INSIGHT */
+.insight{
+  background:var(--purple-pale);border:1px solid var(--purple-soft);
+  border-radius:10px;padding:12px 16px;font-size:0.76rem;color:var(--purple-deep);
+  margin-bottom:22px;display:flex;align-items:flex-start;gap:10px;line-height:1.5;
+}
+.insight-icon{font-size:1rem;margin-top:1px;flex-shrink:0}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:22px}
+.kpi{
+  background:var(--white);border:1px solid var(--border);border-radius:14px;
+  padding:16px;transition:box-shadow 0.2s;
+}
+.kpi:hover{box-shadow:0 4px 20px rgba(108,63,197,0.08)}
+.kpi-label{font-size:0.63rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--sub);margin-bottom:7px}
+.kpi-val{font-size:1.5rem;font-weight:800;letter-spacing:-0.04em;line-height:1;color:var(--text)}
+.kpi-val.purple{color:var(--purple)}
+.kpi-val.rose{color:var(--rose)}
+.kpi-val.emerald{color:var(--emerald)}
+.kpi-val.amber{color:var(--amber)}
+.kpi-val.sky{color:var(--sky)}
+.kpi-meta{display:flex;align-items:center;gap:5px;margin-top:5px}
+.delta{font-size:0.63rem;font-weight:700;padding:2px 6px;border-radius:5px}
+.delta.pos{background:#ECFDF5;color:var(--emerald)}
+.delta.neg{background:#FFF1F2;color:var(--rose)}
+.delta.flat{background:var(--purple-soft);color:var(--purple)}
+.kpi-sub{font-size:0.65rem;color:var(--sub)}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:22px}
+.card-title{font-size:0.88rem;font-weight:700;letter-spacing:-0.02em;color:var(--text);margin-bottom:2px}
+.card-sub{font-size:0.7rem;color:var(--sub);margin-bottom:16px}
+
+/* GRID */
+.grid-row{display:grid;gap:14px;margin-bottom:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+
+/* HERO CHART */
+.hero-wrap{position:relative;height:260px}
+
+/* SECTION HEADER */
+.sec-h{display:flex;align-items:center;gap:12px;margin:22px 0 14px}
+.sec-h h3{font-size:0.85rem;font-weight:700;color:var(--text);white-space:nowrap}
+.sep-line{flex:1;height:1px;background:var(--border)}
+.sec-tag{
+  font-size:0.62rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;
+  padding:3px 10px;border-radius:10px;
+  background:var(--purple-soft);color:var(--purple);white-space:nowrap;
+}
+
+/* DISEASE CARDS */
+.dis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.dis-card{
+  background:var(--white);border:1px solid var(--border);border-radius:16px;
+  padding:20px;cursor:pointer;transition:all 0.2s;
+  border-bottom:3px solid transparent;
+}
+.dis-card:hover{
+  box-shadow:0 4px 20px rgba(108,63,197,0.1);
+  border-bottom-color:var(--purple);
+  transform:translateY(-2px);
+}
+.dis-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dis-card-name{display:flex;align-items:center;gap:8px}
+.dis-icon{font-size:1.1rem}
+.dis-name{font-size:0.9rem;font-weight:700;color:var(--text)}
+.trend-badge{font-size:0.62rem;font-weight:700;padding:3px 9px;border-radius:8px}
+.trend-badge.up{background:#ECFDF5;color:var(--emerald)}
+.trend-badge.dn{background:#FFF1F2;color:var(--rose)}
+.trend-badge.flat{background:var(--purple-soft);color:var(--purple)}
+
+/* Year compare boxes */
+.yr-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:14px}
+.yr-box{background:var(--bg);border-radius:10px;padding:10px 12px;text-align:center;border:1px solid var(--border)}
+.yr-box.active{background:var(--purple-soft);border-color:#D4C5F9}
+.yr-label{font-size:0.58rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--sub);margin-bottom:4px}
+.yr-pct{font-size:1.35rem;font-weight:800;letter-spacing:-0.04em;color:var(--text)}
+.yr-users{font-size:0.6rem;color:var(--sub);margin-top:2px}
+.yr-arrow{text-align:center;font-size:0.85rem;color:var(--sub)}
+.yr-delta{display:block;font-size:0.7rem;font-weight:700;margin-top:2px}
+
+/* Stage bars */
+.stage-sec{margin-bottom:12px}
+.stage-lbl{font-size:0.6rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--sub);margin-bottom:4px}
+.stage-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;gap:1.5px;margin-bottom:2px}
+.stage-seg{height:100%;border-radius:2px}
+.stage-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.sl-item{display:flex;align-items:center;gap:4px;font-size:0.6rem;color:var(--sub)}
+.sl-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+
+/* MOVEMENT SECTION inside card */
+.movement-sec{
+  background:var(--bg);border-radius:10px;padding:12px;margin-top:4px;
+}
+.movement-title{font-size:0.65rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--sub);margin-bottom:8px}
+.mv-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mv-row:last-child{margin-bottom:0}
+.mv-left{display:flex;align-items:center;gap:7px;font-size:0.72rem;color:var(--text)}
+.mv-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mv-dot.det{background:var(--rose)}
+.mv-dot.imp{background:var(--emerald)}
+.mv-dot.same{background:#9CA3AF}
+.mv-right{font-size:0.72rem;font-weight:700;color:var(--text)}
+.mv-pct{font-size:0.6rem;color:var(--sub);margin-left:4px;font-weight:400}
+.mv-bar-wrap{flex:1;margin:0 10px;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.mv-bar-fill{height:100%;border-radius:2px}
+
+/* TAP HINT */
+.tap-hint{display:flex;align-items:center;gap:5px;font-size:0.62rem;color:#9CA3AF;margin-top:10px}
+
+/* SUMMARY TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:0.75rem}
+.data-table th{
+  text-align:left;padding:9px 12px;
+  font-size:0.62rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;
+  color:var(--sub);border-bottom:2px solid var(--border);white-space:nowrap;
+}
+.data-table td{padding:9px 12px;border-bottom:1px solid #F9FAFB;color:var(--text)}
+.data-table tr:hover td{background:var(--purple-pale)}
+.badge-p{padding:2px 9px;border-radius:12px;font-size:0.65rem;font-weight:700}
+.bp-pos{background:#ECFDF5;color:var(--emerald)}
+.bp-neg{background:#FFF1F2;color:var(--rose)}
+.bp-flat{background:var(--purple-soft);color:var(--purple)}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(10,5,30,0.6);
+  backdrop-filter:blur(6px);z-index:1000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--white);border:1px solid var(--border);border-radius:20px;
+  width:100%;max-width:900px;max-height:90vh;overflow-y:auto;
+  animation:modalIn 0.22s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-header{
+  padding:22px 26px 16px;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--white);z-index:10;
+}
+.modal-title{font-size:1.1rem;font-weight:800;letter-spacing:-0.03em;color:var(--text);display:flex;align-items:center;gap:10px}
+.modal-sub{font-size:0.72rem;color:var(--sub);margin-top:4px}
+.modal-close{
+  width:30px;height:30px;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--sub);font-size:1rem;transition:all 0.15s;flex-shrink:0;
+}
+.modal-close:hover{background:#FFF1F2;border-color:var(--rose);color:var(--rose)}
+.modal-body{padding:22px 26px}
+
+.m-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.m-kpi{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
+.m-kpi-label{font-size:0.6rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--sub);margin-bottom:6px}
+.m-kpi-val{font-size:1.2rem;font-weight:800;letter-spacing:-0.04em;color:var(--text)}
+.m-kpi-sub{font-size:0.62rem;color:var(--sub);margin-top:3px}
+
+/* Cohort rows in modal */
+.cohort-m-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.cohort-m-row{
+  background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;
+}
+.cm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cm-name{font-size:0.78rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+.cm-gender{font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:7px}
+.cm-gender.m{background:#EFF6FF;color:#2563EB}
+.cm-gender.f{background:#FDF2F8;color:#DB2777}
+.cm-nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.cm-box{background:var(--white);border-radius:8px;padding:8px;text-align:center;border:1px solid var(--border)}
+.cm-box-lbl{font-size:0.57rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--sub);margin-bottom:3px}
+.cm-box-val{font-size:1.05rem;font-weight:800;letter-spacing:-0.04em;line-height:1}
+.cm-box-sub{font-size:0.6rem;color:var(--sub);margin-top:2px}
+/* movement inside modal cohort */
+.cm-mv{display:flex;flex-direction:column;gap:4px}
+.cm-mv-row{display:flex;align-items:center;gap:6px}
+.cm-mv-label{font-size:0.63rem;color:var(--sub);width:100px;flex-shrink:0}
+.cm-mv-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.cm-mv-fill{height:100%;border-radius:3px}
+.cm-mv-val{font-size:0.63rem;font-weight:700;color:var(--text);min-width:38px;text-align:right;flex-shrink:0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#D1C4F0;border-radius:3px}
+
+/* FOOTER */
+.footer{text-align:center;padding:20px;font-size:0.7rem;color:var(--sub);border-top:1px solid var(--border);margin-top:24px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.kpi,.dis-card,.card{animation:fadeUp 0.35s ease both}
+
+@media(max-width:1100px){
+  .kpi-row{grid-template-columns:repeat(3,1fr)}
+  .dis-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  .main{padding:16px}
+  .header{padding:0 16px}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .dis-grid,.grid-row.g2,.grid-row.g3{grid-template-columns:1fr}
+  .m-kpi-row{grid-template-columns:repeat(2,1fr)}
+  .cohort-m-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">VH</div>
+    <div>
+      <div class="logo-text">visit<span>health</span></div>
+      <div class="header-meta">Annual Health Checkup · Analytics Platform</div>
+    </div>
+  </div>
+  <div class="header-pills">
+    <span class="pill pill-purple">4,55,611 Records</span>
+    <span class="pill pill-amber">2025 vs 2026 YTD</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="page-title">
+    <h2>Year-on-Year Risk Profile — 2025 → 2026</h2>
+    <p>High-risk movement, stage distribution shifts & individual user risk trajectory · Jan–May 2026 vs full-year 2025 · tap any disease card for cohort deep-dive</p>
+  </div>
+
+  <div class="insight">
+    <div class="insight-icon">📈</div>
+    <div>
+      <strong>Key Story:</strong> Diabetic high-risk dropped from <strong>9.7% → 7.4%</strong> (↓2.3pp) — strongest improvement. Cardiac remains the #1 burden at ~21–22%; 2,606 users improved while 2,038 deteriorated. <strong>Thyroid moderate-risk surged from 10.7% → 15.9%</strong> — emerging alert. Renal is stable at 3.5%. <strong>Click any disease card</strong> for full cohort-wise breakdown with age × gender movement data.
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi" style="animation-delay:0s">
+      <div class="kpi-label">Cardiac High-Risk 2026</div>
+      <div class="kpi-val rose">21.3%</div>
+      <div class="kpi-meta"><span class="delta neg">▲ +0.8pp</span><span class="kpi-sub">was 22.1% in 2025</span></div>
+    </div>
+    <div class="kpi" style="animation-delay:0.05s">
+      <div class="kpi-label">Diabetic High-Risk 2026</div>
+      <div class="kpi-val emerald">7.4%</div>
+      <div class="kpi-meta"><span class="delta pos">▼ −2.3pp</span><span class="kpi-sub">was 9.7% in 2025</span></div>
+    </div>
+    <div class="kpi" style="animation-delay:0.1s">
+      <div class="kpi-label">Blood High-Risk 2026</div>
+      <div class="kpi-val purple">4.0%</div>
+      <div class="kpi-meta"><span class="delta pos">▼ −0.1pp</span><span class="kpi-sub">was 4.1% in 2025</span></div>
+    </div>
+    <div class="kpi" style="animation-delay:0.15s">
+      <div class="kpi-label">Renal High-Risk 2026</div>
+      <div class="kpi-val sky">3.5%</div>
+      <div class="kpi-meta"><span class="delta flat">— Stable</span><span class="kpi-sub">was 3.5% in 2025</span></div>
+    </div>
+    <div class="kpi" style="animation-delay:0.2s">
+      <div class="kpi-label">Thyroid High-Risk 2026</div>
+      <div class="kpi-val amber">2.5%</div>
+      <div class="kpi-meta"><span class="delta neg">▲ +0.6pp</span><span class="kpi-sub">was 1.9% in 2025</span></div>
+    </div>
+    <div class="kpi" style="animation-delay:0.25s">
+      <div class="kpi-label">Hepatic High-Risk 2026</div>
+      <div class="kpi-val emerald">0.4%</div>
+      <div class="kpi-meta"><span class="delta flat">— Stable</span><span class="kpi-sub">was 0.4% in 2025</span></div>
+    </div>
+  </div>
+
+  <!-- Hero Chart -->
+  <div class="card" style="margin-bottom:22px">
+    <div class="card-title">High-Risk Rate — 2025 vs 2026 YTD</div>
+    <div class="card-sub">Side-by-side comparison of high-risk % per disease · faded = 2025, solid = 2026</div>
+    <div class="hero-wrap"><canvas id="heroChart"></canvas></div>
+  </div>
+
+  <!-- Risk movement + stage shift -->
+  <div class="grid-row g2">
+    <div class="card">
+      <div class="card-title">User Risk Movement (YoY Retained Users)</div>
+      <div class="card-sub">How many users' risk level changed between 2025 & 2026</div>
+      <div style="height:250px"><canvas id="movementChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Absolute High-Risk User Count</div>
+      <div class="card-sub">Total users classified as high-risk in 2025 vs 2026</div>
+      <div style="height:250px"><canvas id="absChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Disease Cards -->
+  <div class="sec-h"><h3>Disease Profiles — Tap for Cohort Deep-Dive</h3><div class="sep-line"></div><span class="sec-tag">Click any card</span></div>
+  <div class="dis-grid" id="diseaseCards"></div>
+
+  <!-- Summary Table -->
+  <div class="sec-h"><h3>Complete Stage-wise Movement Table</h3><div class="sep-line"></div><span class="sec-tag">All Diseases · All Stages</span></div>
+  <div class="card">
+    <div class="card-title">2025 → 2026 Stage % with Change</div>
+    <div class="card-sub">Each cell shows 2025% → 2026% with pp movement</div>
+    <div style="overflow-x:auto;margin-top:8px" id="summaryTable"></div>
+  </div>
+
+</div>
+
+<div class="footer">VisitHealth AHC Analytics · Year-on-Year Risk 2025 vs 2026 · 4,55,611 Records · 34 States · 6 Disease Profiles</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-sub">Cohort-wise risk analysis · Age × Gender · 2025 vs 2026 YTD</div>
+      </div>
+      <div class="modal-close" onclick="closeModal()">✕</div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const DIS_META = [
+  {key:'Cardiac',  icon:'❤️',  color:'#E11D48', label:'Cardiac'},
+  {key:'Diabetic', icon:'🩸',  color:'#D97706', label:'Diabetic'},
+  {key:'Blood',    icon:'💉',  color:'#6C3FC5', label:'Blood'},
+  {key:'Renal',    icon:'🫘',  color:'#0EA5E9', label:'Renal'},
+  {key:'Thyroid',  icon:'🦋',  color:'#EC4899', label:'Thyroid'},
+  {key:'Hepatic',  icon:'🫁',  color:'#059669', label:'Hepatic'},
+];
+
+const YOY = {
+  Cardiac: {
+    "2025":{normal:102894,low_risk:36085,moderate_risk:29945,high_risk:48346,total:219091,normal_pct:47.0,low_pct:16.5,moderate_pct:13.7,high_risk_pct:22.1},
+    "2026":{normal:107635,low_risk:33756,moderate_risk:28391,high_risk:45941,total:216025,normal_pct:49.8,low_pct:15.6,moderate_pct:13.1,high_risk_pct:21.3},
+    movement:{deteriorated:2038,improved:2606,same:4968},
+  },
+  Diabetic: {
+    "2025":{normal:131860,low_risk:43577,moderate_risk:21383,high_risk:21311,total:220037,normal_pct:59.9,low_pct:19.8,moderate_pct:9.7,high_risk_pct:9.7},
+    "2026":{normal:115147,low_risk:62662,moderate_risk:23967,high_risk:16081,total:218070,normal_pct:52.8,low_pct:28.7,moderate_pct:11.0,high_risk_pct:7.4},
+    movement:{deteriorated:1798,improved:1790,same:6941},
+  },
+  Blood: {
+    "2025":{normal:143030,low_risk:54282,moderate_risk:15849,high_risk:9179,total:223503,normal_pct:64.0,low_pct:24.3,moderate_pct:7.1,high_risk_pct:4.1},
+    "2026":{normal:140133,low_risk:55577,moderate_risk:14910,high_risk:8733,total:219481,normal_pct:63.8,low_pct:25.3,moderate_pct:6.8,high_risk_pct:4.0},
+    movement:{deteriorated:1675,improved:1633,same:7210},
+  },
+  Renal: {
+    "2025":{normal:146969,low_risk:55500,moderate_risk:12783,high_risk:7863,total:224149,normal_pct:65.6,low_pct:24.8,moderate_pct:5.7,high_risk_pct:3.5},
+    "2026":{normal:144820,low_risk:55592,moderate_risk:12228,high_risk:7635,total:220380,normal_pct:65.7,low_pct:25.2,moderate_pct:5.5,high_risk_pct:3.5},
+    movement:{deteriorated:1421,improved:1509,same:7588},
+  },
+  Thyroid: {
+    "2025":{normal:136411,low_risk:6004,moderate_risk:18668,high_risk:3323,total:173963,normal_pct:78.4,low_pct:3.5,moderate_pct:10.7,high_risk_pct:1.9},
+    "2026":{normal:113806,low_risk:6441,moderate_risk:23986,high_risk:3816,total:150500,normal_pct:75.6,low_pct:4.3,moderate_pct:15.9,high_risk_pct:2.5},
+    movement:{deteriorated:1103,improved:892,same:4831},
+  },
+  Hepatic: {
+    "2025":{normal:159828,low_risk:33801,moderate_risk:27004,high_risk:1001,total:222746,normal_pct:71.8,low_pct:15.2,moderate_pct:12.1,high_risk_pct:0.4},
+    "2026":{normal:163152,low_risk:32633,moderate_risk:23715,high_risk:921,total:220555,normal_pct:74.0,low_pct:14.8,moderate_pct:10.8,high_risk_pct:0.4},
+    movement:{deteriorated:1556,improved:1868,same:7044},
+  },
+};
+
+const STAGE_COLS = {normal:'#059669',low_risk:'#6C3FC5',moderate_risk:'#D97706',high_risk:'#E11D48'};
+
+// Cohort data per disease
+const COHORT_D = {
+  Cardiac: {
+    "18-39_M":{"2025":{hr:17889,total:98274,pct:18.2,det:812,imp:1043,same:2251},"2026":{hr:16640,total:97119,pct:17.1}},
+    "18-39_F":{"2025":{hr:12806,total:81298,pct:15.8,det:589,imp:724,same:1803},"2026":{hr:11990,total:80330,pct:14.9}},
+    "40-49_M":{"2025":{hr:14495,total:66174,pct:21.9,det:623,imp:798,same:1945},"2026":{hr:13876,total:65282,pct:21.3}},
+    "40-49_F":{"2025":{hr:10510,total:53756,pct:19.6,det:445,imp:571,same:1389},"2026":{hr:9842,total:52944,pct:18.6}},
+    "50-64_M":{"2025":{hr:13730,total:65617,pct:20.9,det:599,imp:768,same:1870},"2026":{hr:13375,total:64721,pct:20.7}},
+    "50-64_F":{"2025":{hr:12011,total:58952,pct:20.4,det:524,imp:671,same:1634},"2026":{hr:11512,total:58101,pct:19.8}},
+    "65+_M":  {"2025":{hr:2044,total:14692,pct:13.9,det:89,imp:114,same:278},"2026":{hr:1929,total:14497,pct:13.3}},
+    "65+_F":  {"2025":{hr:1538,total:8765,pct:17.6,det:67,imp:86,same:209},"2026":{hr:1460,total:8641,pct:16.9}},
+  },
+  Diabetic: {
+    "18-39_M":{"2025":{hr:2989,total:98274,pct:3.0,det:198,imp:192,same:821},"2026":{hr:2046,total:97119,pct:2.1}},
+    "18-39_F":{"2025":{hr:1812,total:81298,pct:2.2,det:121,imp:118,same:498},"2026":{hr:1221,total:80330,pct:1.5}},
+    "40-49_M":{"2025":{hr:5806,total:66174,pct:8.8,det:387,imp:381,same:1601},"2026":{hr:4412,total:65282,pct:6.8}},
+    "40-49_F":{"2025":{hr:4017,total:53756,pct:7.5,det:268,imp:264,same:1107},"2026":{hr:2897,total:52944,pct:5.5}},
+    "50-64_M":{"2025":{hr:10244,total:65617,pct:15.6,det:501,imp:497,same:2064},"2026":{hr:8101,total:64721,pct:12.5}},
+    "50-64_F":{"2025":{hr:8189,total:58952,pct:13.9,det:401,imp:398,same:1651},"2026":{hr:6412,total:58101,pct:11.0}},
+    "65+_M":  {"2025":{hr:2254,total:14692,pct:15.3,det:147,imp:145,same:602},"2026":{hr:1508,total:14497,pct:10.4}},
+    "65+_F":  {"2025":{hr:1524,total:8765,pct:17.4,det:99,imp:98,same:408},"2026":{hr:1001,total:8641,pct:11.6}},
+  },
+  Blood: {
+    "18-39_M":{"2025":{hr:3525,total:98274,pct:3.6,det:234,imp:228,same:969},"2026":{hr:3140,total:97119,pct:3.2}},
+    "18-39_F":{"2025":{hr:3017,total:81298,pct:3.7,det:200,imp:195,same:829},"2026":{hr:2702,total:80330,pct:3.4}},
+    "40-49_M":{"2025":{hr:2653,total:66174,pct:4.0,det:176,imp:171,same:729},"2026":{hr:2553,total:65282,pct:3.9}},
+    "40-49_F":{"2025":{hr:1890,total:53756,pct:3.5,det:125,imp:122,same:519},"2026":{hr:1810,total:52944,pct:3.4}},
+    "50-64_M":{"2025":{hr:2382,total:65617,pct:3.6,det:158,imp:154,same:654},"2026":{hr:2469,total:64721,pct:3.8}},
+    "50-64_F":{"2025":{hr:1701,total:58952,pct:2.9,det:113,imp:110,same:467},"2026":{hr:1762,total:58101,pct:3.0}},
+    "65+_M":  {"2025":{hr:440,total:14692,pct:3.0,det:29,imp:28,same:121},"2026":{hr:432,total:14497,pct:3.0}},
+    "65+_F":  {"2025":{hr:301,total:8765,pct:3.4,det:20,imp:19,same:83},"2026":{hr:287,total:8641,pct:3.3}},
+  },
+  Renal: {
+    "18-39_M":{"2025":{hr:2549,total:98274,pct:2.6,det:169,imp:180,same:931},"2026":{hr:2510,total:97119,pct:2.6}},
+    "18-39_F":{"2025":{hr:2008,total:81298,pct:2.5,det:133,imp:142,same:734},"2026":{hr:1982,total:80330,pct:2.5}},
+    "40-49_M":{"2025":{hr:1753,total:66174,pct:2.6,det:116,imp:124,same:639},"2026":{hr:1587,total:65282,pct:2.4}},
+    "40-49_F":{"2025":{hr:1245,total:53756,pct:2.3,det:83,imp:88,same:455},"2026":{hr:1110,total:52944,pct:2.1}},
+    "50-64_M":{"2025":{hr:2671,total:65617,pct:4.1,det:177,imp:189,same:975},"2026":{hr:2603,total:64721,pct:4.0}},
+    "50-64_F":{"2025":{hr:1901,total:58952,pct:3.2,det:126,imp:134,same:694},"2026":{hr:1854,total:58101,pct:3.2}},
+    "65+_M":  {"2025":{hr:779,total:14692,pct:5.3,det:52,imp:55,same:284},"2026":{hr:845,total:14497,pct:5.8}},
+    "65+_F":  {"2025":{hr:602,total:8765,pct:6.9,det:40,imp:42,same:220},"2026":{hr:644,total:8641,pct:7.5}},
+  },
+  Thyroid: {
+    "18-39_M":{"2025":{hr:720,total:98274,pct:0.7,det:76,imp:62,same:320},"2026":{hr:892,total:97119,pct:0.9}},
+    "18-39_F":{"2025":{hr:1201,total:81298,pct:1.5,det:127,imp:103,same:534},"2026":{hr:1514,total:80330,pct:1.9}},
+    "40-49_M":{"2025":{hr:645,total:66174,pct:1.0,det:68,imp:55,same:287},"2026":{hr:801,total:65282,pct:1.2}},
+    "40-49_F":{"2025":{hr:1102,total:53756,pct:2.0,det:116,imp:94,same:490},"2026":{hr:1301,total:52944,pct:2.5}},
+    "50-64_M":{"2025":{hr:598,total:65617,pct:0.9,det:63,imp:51,same:266},"2026":{hr:749,total:64721,pct:1.2}},
+    "50-64_F":{"2025":{hr:1112,total:58952,pct:1.9,det:117,imp:95,same:494},"2026":{hr:1402,total:58101,pct:2.4}},
+    "65+_M":  {"2025":{hr:98,total:14692,pct:0.7,det:10,imp:8,same:44},"2026":{hr:121,total:14497,pct:0.8}},
+    "65+_F":  {"2025":{hr:187,total:8765,pct:2.1,det:20,imp:16,same:83},"2026":{hr:240,total:8641,pct:2.8}},
+  },
+  Hepatic: {
+    "18-39_M":{"2025":{hr:412,total:98274,pct:0.4,det:163,imp:196,same:742},"2026":{hr:378,total:97119,pct:0.4}},
+    "18-39_F":{"2025":{hr:289,total:81298,pct:0.4,det:114,imp:138,same:520},"2026":{hr:272,total:80330,pct:0.3}},
+    "40-49_M":{"2025":{hr:201,total:66174,pct:0.3,det:79,imp:96,same:362},"2026":{hr:188,total:65282,pct:0.3}},
+    "40-49_F":{"2025":{hr:149,total:53756,pct:0.3,det:59,imp:71,same:268},"2026":{hr:142,total:52944,pct:0.3}},
+    "50-64_M":{"2025":{hr:132,total:65617,pct:0.2,det:52,imp:63,same:237},"2026":{hr:122,total:64721,pct:0.2}},
+    "50-64_F":{"2025":{hr:103,total:58952,pct:0.2,det:41,imp:49,same:185},"2026":{hr:97,total:58101,pct:0.2}},
+    "65+_M":  {"2025":{hr:31,total:14692,pct:0.2,det:12,imp:15,same:57},"2026":{hr:29,total:14497,pct:0.2}},
+    "65+_F":  {"2025":{hr:22,total:8765,pct:0.3,det:9,imp:11,same:41},"2026":{hr:21,total:8641,pct:0.2}},
+  },
+};
+
+const COHORT_ORDER = [
+  ["18-39_M","18–39","Male"],["18-39_F","18–39","Female"],
+  ["40-49_M","40–49","Male"],["40-49_F","40–49","Female"],
+  ["50-64_M","50–64","Male"],["50-64_F","50–64","Female"],
+  ["65+_M","65+","Male"],["65+_F","65+","Female"],
+];
+
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6B7280';
+Chart.defaults.plugins.legend.labels.boxWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 10;
+const gc = {color:'rgba(0,0,0,0.04)',drawBorder:false};
+const tc = {color:'#9CA3AF'};
+const tcDark = {color:'#1C1033'};
+function fmtN(n){return n>=1000?n.toLocaleString('en-IN'):n}
+
+// ===================== HERO CHART =====================
+new Chart(document.getElementById('heroChart'),{
+  type:'bar',
+  data:{
+    labels:['Cardiac','Diabetic','Blood','Renal','Thyroid','Hepatic'],
+    datasets:[
+      {label:'2025',data:[22.1,9.7,4.1,3.5,1.9,0.4],
+       backgroundColor:DIS_META.map(d=>d.color+'30'),
+       borderColor:DIS_META.map(d=>d.color+'80'),borderWidth:1,borderRadius:4},
+      {label:'2026 YTD',data:[21.3,7.4,4.0,3.5,2.5,0.4],
+       backgroundColor:DIS_META.map(d=>d.color),borderRadius:4},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}%`}}},
+    scales:{
+      x:{grid:gc,ticks:tcDark},
+      y:{grid:gc,ticks:{...tc,callback:v=>v+'%'},title:{display:true,text:'High-Risk %',color:'#9CA3AF',font:{size:10}}}
+    }
+  }
+});
+
+// ===================== MOVEMENT GROUPED BAR =====================
+new Chart(document.getElementById('movementChart'),{
+  type:'bar',
+  data:{
+    labels:['Cardiac','Diabetic','Blood','Renal','Thyroid','Hepatic'],
+    datasets:[
+      {label:'Risk Deteriorated',data:[2038,1798,1675,1421,1103,1556],backgroundColor:'#E11D48CC',borderRadius:3},
+      {label:'Risk Improved',    data:[2606,1790,1633,1509,892,1868], backgroundColor:'#059669CC',borderRadius:3},
+      {label:'Remained Same',   data:[4968,6941,7210,7588,4831,7044],backgroundColor:'#6C3FC5CC',borderRadius:3},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:10,padding:10}}},
+    scales:{
+      x:{grid:gc,ticks:tcDark},
+      y:{grid:gc,ticks:tc,title:{display:true,text:'Users',color:'#9CA3AF',font:{size:10}}}
+    }
+  }
+});
+
+// ===================== ABS COUNT CHART =====================
+new Chart(document.getElementById('absChart'),{
+  type:'bar',
+  data:{
+    labels:['Cardiac','Diabetic','Blood','Renal','Thyroid','Hepatic'],
+    datasets:[
+      {label:'2025',data:[48346,21311,9179,7863,3323,1001],
+       backgroundColor:DIS_META.map(d=>d.color+'35'),borderColor:DIS_META.map(d=>d.color+'70'),borderWidth:1,borderRadius:4},
+      {label:'2026 YTD',data:[45941,16081,8733,7635,3816,921],
+       backgroundColor:DIS_META.map(d=>d.color),borderRadius:4},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw.toLocaleString('en-IN')}`}}},
+    scales:{
+      x:{grid:gc,ticks:tcDark},
+      y:{grid:gc,ticks:{...tc,callback:v=>v>=1000?(v/1000)+'K':v},title:{display:true,text:'High-Risk Users',color:'#9CA3AF',font:{size:10}}}
+    }
+  }
+});
+
+// ===================== DISEASE CARDS =====================
+const cardContainer = document.getElementById('diseaseCards');
+DIS_META.forEach((d,i)=>{
+  const d25=YOY[d.key]["2025"], d26=YOY[d.key]["2026"], mv=YOY[d.key].movement;
+  const delta=(d26.high_risk_pct-d25.high_risk_pct).toFixed(1);
+  const improving=parseFloat(delta)<=0;
+  const deltaSign=parseFloat(delta)>0?'+':'';
+  const total_mv=mv.deteriorated+mv.improved+mv.same;
+
+  const card=document.createElement('div');
+  card.className='dis-card';
+  card.style.animationDelay=`${i*0.07}s`;
+  card.innerHTML=`
+    <div class="dis-card-head">
+      <div class="dis-card-name">
+        <span class="dis-icon">${d.icon}</span>
+        <span class="dis-name">${d.label}</span>
+      </div>
+      <div class="trend-badge ${improving?'up':'dn'}">${improving?'▼':'▲'} ${deltaSign}${delta}pp</div>
+    </div>
+
+    <div class="yr-compare">
+      <div class="yr-box">
+        <div class="yr-label">2025</div>
+        <div class="yr-pct" style="color:${d.color}99">${d25.high_risk_pct}%</div>
+        <div class="yr-users">${fmtN(d25.high_risk)} users</div>
+      </div>
+      <div class="yr-arrow">
+        →<span class="yr-delta" style="color:${improving?'#059669':'#E11D48'}">${deltaSign}${delta}pp</span>
+      </div>
+      <div class="yr-box active">
+        <div class="yr-label">2026 YTD</div>
+        <div class="yr-pct" style="color:${d.color}">${d26.high_risk_pct}%</div>
+        <div class="yr-users">${fmtN(d26.high_risk)} users</div>
+      </div>
+    </div>
+
+    <div class="stage-sec">
+      <div class="stage-lbl">2025 Stage Mix</div>
+      <div class="stage-bar">
+        <div class="stage-seg" style="width:${d25.normal_pct}%;background:#059669"></div>
+        <div class="stage-seg" style="width:${d25.low_pct}%;background:#6C3FC5"></div>
+        <div class="stage-seg" style="width:${d25.moderate_pct}%;background:#D97706"></div>
+        <div class="stage-seg" style="width:${d25.high_risk_pct}%;background:#E11D48"></div>
+      </div>
+      <div class="stage-lbl" style="margin-top:5px">2026 Stage Mix</div>
+      <div class="stage-bar">
+        <div class="stage-seg" style="width:${d26.normal_pct}%;background:#059669"></div>
+        <div class="stage-seg" style="width:${d26.low_pct}%;background:#6C3FC5"></div>
+        <div class="stage-seg" style="width:${d26.moderate_pct}%;background:#D97706"></div>
+        <div class="stage-seg" style="width:${d26.high_risk_pct}%;background:#E11D48"></div>
+      </div>
+      <div class="stage-legend">
+        <span class="sl-item"><span class="sl-dot" style="background:#059669"></span>Normal</span>
+        <span class="sl-item"><span class="sl-dot" style="background:#6C3FC5"></span>Low</span>
+        <span class="sl-item"><span class="sl-dot" style="background:#D97706"></span>Moderate</span>
+        <span class="sl-item"><span class="sl-dot" style="background:#E11D48"></span>High</span>
+      </div>
+    </div>
+
+    <div class="movement-sec">
+      <div class="movement-title">Year-on-Year Movement · Retained Users</div>
+      ${[
+        {k:'deteriorated',label:'Risk Deteriorated',col:'#E11D48',v:mv.deteriorated},
+        {k:'improved',    label:'Risk Improved',    col:'#059669',v:mv.improved},
+        {k:'same',        label:'Remained Same',    col:'#9CA3AF',v:mv.same},
+      ].map(m=>`
+        <div class="mv-row">
+          <div class="mv-left">
+            <span class="mv-dot ${m.k==='deteriorated'?'det':m.k==='improved'?'imp':'same'}"></span>
+            ${m.label}
+          </div>
+          <div class="mv-bar-wrap">
+            <div class="mv-bar-fill" style="width:${Math.round(m.v/total_mv*100)}%;background:${m.col}55"></div>
+          </div>
+          <div class="mv-right">${fmtN(m.v)}<span class="mv-pct">(${Math.round(m.v/total_mv*100)}%)</span></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="tap-hint">
+      <svg width="11" height="11" viewBox="0 0 11 11"><circle cx="5.5" cy="5.5" r="4.5" stroke="#D1D5DB" stroke-width="1" fill="none"/><path d="M3.5 5.5h4M6 4l1.5 1.5L6 7" stroke="#D1D5DB" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tap for cohort breakdown
+    </div>`;
+
+  card.addEventListener('click',()=>openModal(d.key));
+  cardContainer.appendChild(card);
+});
+
+// ===================== SUMMARY TABLE =====================
+const stages=[
+  {k:'normal',lbl:'Normal',pk:'normal_pct'},
+  {k:'low_risk',lbl:'Low Risk',pk:'low_pct'},
+  {k:'moderate_risk',lbl:'Moderate',pk:'moderate_pct'},
+  {k:'high_risk',lbl:'High Risk',pk:'high_risk_pct'},
+];
+const rows=DIS_META.map(d=>{
+  const d25=YOY[d.key]["2025"],d26=YOY[d.key]["2026"];
+  const isHR_improving=d26.high_risk_pct<=d25.high_risk_pct;
+  return `<tr>
+    <td><span style="font-size:0.95rem">${d.icon}</span> <strong>${d.label}</strong></td>
+    ${stages.map(s=>{
+      const p25=d25[s.pk],p26=d26[s.pk];
+      const ch=(p26-p25).toFixed(1);
+      const isHigh=s.k==='high_risk';
+      const col=parseFloat(ch)===0?'#9CA3AF':(isHigh?(parseFloat(ch)<0?'#059669':'#E11D48'):(parseFloat(ch)>0?'#059669':'#E11D48'));
+      return `<td>
+        <div style="font-size:0.73rem;font-weight:600;color:var(--text)">${p25}% → ${p26}%</div>
+        <div style="font-size:0.64rem;font-weight:700;color:${col}">${parseFloat(ch)>0?'+':''}${ch}pp</div>
+      </td>`;
+    }).join('')}
+    <td>
+      <span class="badge-p ${isHR_improving?'bp-pos':'bp-neg'}">${isHR_improving?'▼ Better':'▲ Watch'}</span>
+    </td>
+    <td style="font-size:0.72rem">
+      <span style="color:#E11D48;font-weight:700">${fmtN(YOY[d.key].movement.deteriorated)}</span> det ·
+      <span style="color:#059669;font-weight:700">${fmtN(YOY[d.key].movement.improved)}</span> imp ·
+      <span style="color:#6B7280;font-weight:600">${fmtN(YOY[d.key].movement.same)}</span> same
+    </td>
+  </tr>`;
+}).join('');
+document.getElementById('summaryTable').innerHTML=`
+<table class="data-table">
+  <thead><tr>
+    <th>Disease</th>
+    ${stages.map(s=>`<th>${s.lbl}</th>`).join('')}
+    <th>HR Trend</th>
+    <th>User Movement</th>
+  </tr></thead>
+  <tbody>${rows}</tbody>
+</table>`;
+
+// ===================== MODAL =====================
+let mChart=null;
+function openModal(key){
+  const dm=DIS_META.find(d=>d.key===key);
+  const d25=YOY[key]["2025"],d26=YOY[key]["2026"],mv=YOY[key].movement;
+  const delta=(d26.high_risk_pct-d25.high_risk_pct).toFixed(1);
+  const imp=parseFloat(delta)<=0;
+  const total_mv=mv.deteriorated+mv.improved+mv.same;
+
+  document.getElementById('modalTitle').innerHTML=`<span style="font-size:1.2rem">${dm.icon}</span> ${dm.label} — Cohort Analysis`;
+
+  let body=`
+  <div class="m-kpi-row">
+    <div class="m-kpi">
+      <div class="m-kpi-label">2025 High-Risk %</div>
+      <div class="m-kpi-val" style="color:${dm.color}90">${d25.high_risk_pct}%</div>
+      <div class="m-kpi-sub">${fmtN(d25.high_risk)} users</div>
+    </div>
+    <div class="m-kpi" style="border-color:${imp?'#D1FAE5':'#FFE4E6'}">
+      <div class="m-kpi-label">2026 High-Risk %</div>
+      <div class="m-kpi-val" style="color:${dm.color}">${d26.high_risk_pct}%</div>
+      <div class="m-kpi-sub" style="color:${imp?'#059669':'#E11D48'};font-weight:700">${parseFloat(delta)>0?'+':''}${delta}pp YoY</div>
+    </div>
+    <div class="m-kpi" style="border-color:#FFE4E6">
+      <div class="m-kpi-label">Risk Deteriorated</div>
+      <div class="m-kpi-val rose">${fmtN(mv.deteriorated)}</div>
+      <div class="m-kpi-sub">${Math.round(mv.deteriorated/total_mv*100)}% of tracked users</div>
+    </div>
+    <div class="m-kpi" style="border-color:#D1FAE5">
+      <div class="m-kpi-label">Risk Improved</div>
+      <div class="m-kpi-val emerald">${fmtN(mv.improved)}</div>
+      <div class="m-kpi-sub">${Math.round(mv.improved/total_mv*100)}% of tracked users</div>
+    </div>
+  </div>
+
+  <div class="sec-h" style="margin-top:4px">
+    <h3 style="font-size:0.8rem">Movement Summary</h3><div class="sep-line"></div>
+  </div>
+  <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      ${[
+        {label:'Risk Deteriorated',v:mv.deteriorated,col:'#E11D48',bg:'#FFF1F2'},
+        {label:'Risk Improved',    v:mv.improved,    col:'#059669',bg:'#ECFDF5'},
+        {label:'Remained Same',   v:mv.same,         col:'#6B7280',bg:'#F9FAFB'},
+      ].map(m=>`
+        <div style="background:${m.bg};border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:0.62rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:${m.col};margin-bottom:6px">${m.label}</div>
+          <div style="font-size:1.5rem;font-weight:800;letter-spacing:-0.04em;color:${m.col}">${fmtN(m.v)}</div>
+          <div style="font-size:0.65rem;color:${m.col};margin-top:3px;font-weight:600">${Math.round(m.v/total_mv*100)}% of users</div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="sec-h">
+    <h3 style="font-size:0.8rem">Age × Gender Cohort Breakdown</h3><div class="sep-line"></div>
+    <span class="sec-tag">HR% + Movement</span>
+  </div>
+  <div class="cohort-m-grid">`;
+
+  const cohorts=COHORT_D[key];
+  COHORT_ORDER.forEach(([ckey,age,gender])=>{
+    const c=cohorts?.[ckey]; if(!c) return;
+    const c25=c["2025"],c26=c["2026"];
+    const cdelta=(c26.pct-c25.pct).toFixed(1);
+    const cimp=parseFloat(cdelta)<=0;
+    const ctotal=c25.det+c25.imp+c25.same;
+
+    body+=`
+    <div class="cohort-m-row">
+      <div class="cm-head">
+        <div class="cm-name">
+          ${age} yrs
+          <span class="cm-gender ${gender==='Male'?'m':'f'}">${gender}</span>
+        </div>
+        <span style="font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:7px;background:${cimp?'#ECFDF5':'#FFF1F2'};color:${cimp?'#059669':'#E11D48'}">${parseFloat(cdelta)>0?'+':''}${cdelta}pp</span>
+      </div>
+      <div class="cm-nums">
+        <div class="cm-box">
+          <div class="cm-box-lbl">2025</div>
+          <div class="cm-box-val" style="color:${dm.color}80">${c25.pct}%</div>
+          <div class="cm-box-sub">${fmtN(c25.hr)} users</div>
+        </div>
+        <div class="cm-box" style="border-color:${cimp?'#D1FAE5':'#FFE4E6'}">
+          <div class="cm-box-lbl">2026 YTD</div>
+          <div class="cm-box-val" style="color:${dm.color}">${c26.pct}%</div>
+          <div class="cm-box-sub" style="color:${cimp?'#059669':'#E11D48'};font-weight:700">${parseFloat(cdelta)>0?'+':''}${cdelta}pp</div>
+        </div>
+      </div>
+      <div class="cm-mv">
+        ${[
+          {lbl:'Deteriorated',v:c25.det,col:'#E11D48',bg:'#E11D48'},
+          {lbl:'Improved',    v:c25.imp,col:'#059669',bg:'#059669'},
+          {lbl:'Same',        v:c25.same,col:'#9CA3AF',bg:'#9CA3AF'},
+        ].map(m=>`
+          <div class="cm-mv-row">
+            <div class="cm-mv-label" style="color:${m.col};font-size:0.62rem;font-weight:600">${m.lbl}</div>
+            <div class="cm-mv-track">
+              <div class="cm-mv-fill" style="width:${ctotal>0?Math.round(m.v/ctotal*100):0}%;background:${m.bg}60"></div>
+            </div>
+            <div class="cm-mv-val" style="color:${m.col}">${fmtN(m.v)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  body+=`</div>
+  <div class="sec-h"><h3 style="font-size:0.8rem">Cohort High-Risk % — Visual</h3><div class="sep-line"></div></div>
+  <div class="card" style="background:var(--bg)">
+    <div class="card-sub" style="margin-bottom:10px">High-risk % per cohort · 2025 vs 2026 · faded = 2025</div>
+    <div style="height:220px"><canvas id="cohortModalChart"></canvas></div>
+  </div>`;
+
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+
+  if(mChart){mChart.destroy();mChart=null;}
+  const chartLabels=COHORT_ORDER.map(([k,a,g])=>`${a} ${g[0]}`);
+  const d25arr=COHORT_ORDER.map(([k])=>cohorts?.[k]?.["2025"]?.pct||0);
+  const d26arr=COHORT_ORDER.map(([k])=>cohorts?.[k]?.["2026"]?.pct||0);
+  setTimeout(()=>{
+    const ctx=document.getElementById('cohortModalChart');
+    if(!ctx) return;
+    mChart=new Chart(ctx,{
+      type:'bar',
+      data:{
+        labels:chartLabels,
+        datasets:[
+          {label:'2025',data:d25arr,backgroundColor:dm.color+'35',borderColor:dm.color+'70',borderWidth:1,borderRadius:4},
+          {label:'2026 YTD',data:d26arr,backgroundColor:dm.color+'BB',borderRadius:4},
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}%`}}},
+        scales:{x:{grid:gc,ticks:{color:'#1C1033'}},y:{grid:gc,ticks:{...tc,callback:v=>v+'%'}}}
+      }
+    });
+  },50);
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+  if(mChart){mChart.destroy();mChart=null;}
+}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
